@@ -4,10 +4,15 @@ import type {
   AppWorkerRequestEnvelope,
   AppWorkerResponseEnvelope,
 } from '@shared-types/app'
+import { createUtilityLogger } from '../logger'
 
 if (!parentPort) {
   throw new Error('utility process 没有拿到 parentPort，无法继续通信')
 }
+
+const logger = createUtilityLogger('app-worker')
+
+logger.info('utility process 已启动并完成 parentPort 绑定')
 
 parentPort.on('message', (event) => {
   const message = event.data as AppWorkerRequestEnvelope
@@ -17,6 +22,7 @@ parentPort.on('message', (event) => {
   }
 
   try {
+    logger.debug('utility process 收到回显请求', message.payload)
     const response: AppWorkerResponseEnvelope = {
       type: 'echo:result',
       requestId: message.requestId,
@@ -28,6 +34,7 @@ parentPort.on('message', (event) => {
     }
 
     parentPort.postMessage(response)
+    logger.info('utility process 已完成一次回显请求', response.payload)
   } catch (error) {
     const fallbackMessage: AppWorkerErrorEnvelope = {
       type: 'echo:error',
@@ -36,5 +43,6 @@ parentPort.on('message', (event) => {
     }
 
     parentPort.postMessage(fallbackMessage)
+    logger.error('utility process 处理回显请求失败', fallbackMessage)
   }
 })

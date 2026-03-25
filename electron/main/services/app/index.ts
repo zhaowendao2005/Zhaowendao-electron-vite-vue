@@ -8,6 +8,7 @@ import type {
   AppWorkerResponse,
   AppWorkerResponseEnvelope,
 } from '@shared-types/app'
+import { forwardUtilityProcessLog, writeMainLog } from '../logger'
 
 let appWorker: UtilityProcess | null = null
 let nextRequestId = 0
@@ -42,6 +43,10 @@ function createShellSnapshot(): AppShellSnapshot {
 }
 
 function handleWorkerMessage(rawMessage: unknown) {
+  if (forwardUtilityProcessLog(rawMessage)) {
+    return
+  }
+
   if (!rawMessage || typeof rawMessage !== 'object' || !('type' in rawMessage)) {
     return
   }
@@ -82,6 +87,12 @@ function ensureAppWorker() {
 
   // 这里让主进程成为 utility process 的唯一入口，渲染进程永远只认识业务服务。
   appWorker = utilityProcess.fork(getWorkerEntryPath())
+  writeMainLog({
+    level: 'info',
+    scope: 'app.worker',
+    message: 'utility process 已启动',
+    source: 'main',
+  })
 
   appWorker.on('message', handleWorkerMessage)
   appWorker.on('exit', (code) => {
@@ -95,6 +106,13 @@ function ensureAppWorker() {
 async function runWorkerEcho(payload: AppWorkerRequest) {
   const worker = ensureAppWorker()
   const requestId = ++nextRequestId
+  writeMainLog({
+    level: 'debug',
+    scope: 'app.worker',
+    message: '主进程准备把回显请求发给 utility process',
+    detail: payload,
+    source: 'main',
+  })
 
   return await new Promise<AppWorkerResponse>((resolve, reject) => {
     pendingRequests.set(requestId, { resolve, reject })

@@ -9,4 +9,10 @@ export async function hydrateShellStore() {
   const snapshot = createShellMockSnapshot()
 
   shellStore.syncSnapshot(snapshot)
+  await window.logger.write({
+    level: 'info',
+    scope: 'renderer.shell',
+    message: 'shell datasource 已完成 mock 注入',
+    detail: snapshot,
+  })
 }

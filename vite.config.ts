@@ -8,11 +8,12 @@ import electron from 'vite-plugin-electron'
 import pkg from './package.json'
 
 // 这个配置把 renderer / main / preload / utility process 四套入口统一交给 Vite 管理。
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
   fs.rmSync('dist-electron', { recursive: true, force: true })
 
   const isServe = command === 'serve'
   const isBuild = command === 'build'
+  const isWebOnly = mode === 'web'
   const sourcemap = isServe || !!process.env.VSCODE_DEBUG
   const dependencyExternals = Object.keys('dependencies' in pkg ? pkg.dependencies : {})
   const rootDir = path.dirname(fileURLToPath(import.meta.url))
@@ -29,7 +30,7 @@ export default defineConfig(({ command }) => {
     plugins: [
       tailwindcss(),
       vue(),
-      ...electron([
+      ...(!isWebOnly ? electron([
         {
           entry: 'electron/main/index.ts',
           onstart({ startup }) {
@@ -103,7 +104,7 @@ export default defineConfig(({ command }) => {
             },
           },
         },
-      ]),
+      ]) : []),
     ],
     publicDir: false,
     resolve: {

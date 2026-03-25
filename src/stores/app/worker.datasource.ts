@@ -13,6 +13,12 @@ export async function runWorkerEcho() {
   }
 
   workerStore.startRequest(normalizedText)
+  await window.logger.write({
+    level: 'debug',
+    scope: 'renderer.worker',
+    message: 'renderer 准备发起 worker 回显请求',
+    detail: payload,
+  })
 
   try {
     // 这里故意把“从哪里取数据”锁进 datasource，避免页面和 store 直接绑定到某个实现。
@@ -21,8 +27,20 @@ export async function runWorkerEcho() {
       : await window.app.runWorkerEcho(payload)
 
     workerStore.finishRequest(response)
+    await window.logger.write({
+      level: 'info',
+      scope: 'renderer.worker',
+      message: 'renderer 已收到 worker 回显结果',
+      detail: response,
+    })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'utility process 调用失败'
     workerStore.failRequest(message)
+    await window.logger.write({
+      level: 'error',
+      scope: 'renderer.worker',
+      message: 'renderer 调用 worker 失败',
+      detail: message,
+    })
   }
 }
