@@ -1,67 +1,120 @@
 import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import electron from 'vite-plugin-electron/simple'
+import electron from 'vite-plugin-electron'
 import pkg from './package.json'
 
-// https://vitejs.dev/config/
+// 这个配置把 renderer / main / preload / utility process 四套入口统一交给 Vite 管理。
 export default defineConfig(({ command }) => {
   fs.rmSync('dist-electron', { recursive: true, force: true })
 
   const isServe = command === 'serve'
   const isBuild = command === 'build'
   const sourcemap = isServe || !!process.env.VSCODE_DEBUG
+  const dependencyExternals = Object.keys('dependencies' in pkg ? pkg.dependencies : {})
+  const rootDir = path.dirname(fileURLToPath(import.meta.url))
+  const alias = {
+    '@': path.resolve(rootDir, 'src'),
+    '@assets': path.resolve(rootDir, 'src/assets'),
+    '@views': path.resolve(rootDir, 'src/views'),
+    '@stores': path.resolve(rootDir, 'src/stores'),
+    '@shared-types': path.resolve(rootDir, 'public/sharedTypes'),
+  }
+  const resolvePath = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
 
   return {
     plugins: [
+      tailwindcss(),
       vue(),
-      electron({
-        main: {
-          // Shortcut of `build.lib.entry`
+      ...electron([
+        {
           entry: 'electron/main/index.ts',
           onstart({ startup }) {
             if (process.env.VSCODE_DEBUG) {
-              console.log(/* For `.vscode/.debug.script.mjs` */'[startup] Electron App')
+              console.log('[startup] Electron App')
             } else {
               startup()
             }
           },
           vite: {
+            resolve: {
+              alias,
+            },
             build: {
               sourcemap,
               minify: isBuild,
               outDir: 'dist-electron/main',
+              emptyOutDir: false,
+              lib: {
+                formats: ['es'],
+              },
               rollupOptions: {
-                // Some third-party Node.js libraries may not be built correctly by Vite, especially `C/C++` addons, 
-                // we can use `external` to exclude them to ensure they work correctly.
-                // Others need to put them in `dependencies` to ensure they are collected into `app.asar` after the app is built.
-                // Of course, this is not absolute, just this way is relatively simple. :)
-                external: Object.keys('dependencies' in pkg ? pkg.dependencies : {}),
+                external: dependencyExternals,
               },
             },
           },
         },
-        preload: {
-          // Shortcut of `build.rollupOptions.input`.
-          // Preload scripts may contain Web assets, so use the `build.rollupOptions.input` instead `build.lib.entry`.
-          input: 'electron/preload/index.ts',
+        {
+          entry: 'electron/preload/index.ts',
           vite: {
+            resolve: {
+              alias,
+            },
             build: {
-              sourcemap: sourcemap ? 'inline' : undefined, // #332
+              sourcemap: sourcemap ? 'inline' : undefined,
               minify: isBuild,
               outDir: 'dist-electron/preload',
+              emptyOutDir: false,
+              lib: {
+                formats: ['cjs'],
+              },
               rollupOptions: {
-                external: Object.keys('dependencies' in pkg ? pkg.dependencies : {}),
+                external: dependencyExternals,
+                output: {
+                  entryFileNames: 'index.mjs',
+                },
               },
             },
           },
         },
-        // Ployfill the Electron and Node.js API for Renderer process.
-        // If you want use Node.js in Renderer process, the `nodeIntegration` needs to be enabled in the Main process.
-        // See 👉 https://github.com/electron-vite/vite-plugin-electron-renderer
-        renderer: {},
-      }),
+        {
+          entry: 'electron/utilityprocess/app-worker/entry.ts',
+          vite: {
+            resolve: {
+              alias,
+            },
+            build: {
+              sourcemap,
+              minify: isBuild,
+              outDir: 'dist-electron/utilityprocess/app-worker',
+              emptyOutDir: false,
+              lib: {
+                formats: ['cjs'],
+              },
+              rollupOptions: {
+                external: dependencyExternals,
+                output: {
+                  entryFileNames: 'entry.cjs',
+                },
+              },
+            },
+          },
+        },
+      ]),
     ],
+    publicDir: false,
+    resolve: {
+      alias: {
+        '@': resolvePath('./src'),
+        '@assets': resolvePath('./src/assets'),
+        '@views': resolvePath('./src/views'),
+        '@stores': resolvePath('./src/stores'),
+        '@shared-types': resolvePath('./public/sharedTypes'),
+      },
+    },
     server: process.env.VSCODE_DEBUG && (() => {
       const url = new URL(pkg.debug.env.VITE_DEV_SERVER_URL)
       return {

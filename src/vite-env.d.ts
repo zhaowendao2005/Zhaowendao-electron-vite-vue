@@ -7,6 +7,6 @@ declare module '*.vue' {
 }
 
 interface Window {
-  // expose in the `electron/preload/index.ts`
-  ipcRenderer: import('electron').IpcRenderer
+  // 这里暴露的是按业务域收口后的桥接 API，而不是裸 IPC。
+  app: import('../electron/preload/types/app').AppBridge
 }
