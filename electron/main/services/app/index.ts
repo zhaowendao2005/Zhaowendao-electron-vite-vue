@@ -129,7 +129,9 @@ async function runWorkerEcho(payload: AppWorkerRequest) {
 
 export function registerAppIpcHandlers() {
   ipcMain.handle('app:get-shell-snapshot', async () => createShellSnapshot())
-  ipcMain.handle('app:run-worker-echo', async (_event, payload: AppWorkerRequest) => runWorkerEcho(payload))
+  ipcMain.handle('app:run-worker-echo', async (_event, payload: AppWorkerRequest) =>
+    runWorkerEcho(payload),
+  )
 }
 
 export function disposeAppService() {

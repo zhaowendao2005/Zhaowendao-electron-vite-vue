@@ -24,87 +24,90 @@ export default defineConfig(({ command, mode }) => {
     '@stores': path.resolve(rootDir, 'src/stores'),
     '@shared-types': path.resolve(rootDir, 'public/sharedTypes'),
   }
-  const resolvePath = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
+  const resolvePath = (relativePath: string) =>
+    fileURLToPath(new URL(relativePath, import.meta.url))
 
   return {
     plugins: [
       tailwindcss(),
       vue(),
-      ...(!isWebOnly ? electron([
-        {
-          entry: 'electron/main/index.ts',
-          onstart({ startup }) {
-            if (process.env.VSCODE_DEBUG) {
-              console.log('[startup] Electron App')
-            } else {
-              startup()
-            }
-          },
-          vite: {
-            resolve: {
-              alias,
-            },
-            build: {
-              sourcemap,
-              minify: isBuild,
-              outDir: 'dist-electron/main',
-              emptyOutDir: false,
-              lib: {
-                formats: ['es'],
+      ...(!isWebOnly
+        ? electron([
+            {
+              entry: 'electron/main/index.ts',
+              onstart({ startup }) {
+                if (process.env.VSCODE_DEBUG) {
+                  console.log('[startup] Electron App')
+                } else {
+                  startup()
+                }
               },
-              rollupOptions: {
-                external: dependencyExternals,
-              },
-            },
-          },
-        },
-        {
-          entry: 'electron/preload/index.ts',
-          vite: {
-            resolve: {
-              alias,
-            },
-            build: {
-              sourcemap: sourcemap ? 'inline' : undefined,
-              minify: isBuild,
-              outDir: 'dist-electron/preload',
-              emptyOutDir: false,
-              lib: {
-                formats: ['cjs'],
-              },
-              rollupOptions: {
-                external: dependencyExternals,
-                output: {
-                  entryFileNames: 'index.mjs',
+              vite: {
+                resolve: {
+                  alias,
+                },
+                build: {
+                  sourcemap,
+                  minify: isBuild,
+                  outDir: 'dist-electron/main',
+                  emptyOutDir: false,
+                  lib: {
+                    formats: ['es'],
+                  },
+                  rollupOptions: {
+                    external: dependencyExternals,
+                  },
                 },
               },
             },
-          },
-        },
-        {
-          entry: 'electron/utilityprocess/app-worker/entry.ts',
-          vite: {
-            resolve: {
-              alias,
-            },
-            build: {
-              sourcemap,
-              minify: isBuild,
-              outDir: 'dist-electron/utilityprocess/app-worker',
-              emptyOutDir: false,
-              lib: {
-                formats: ['cjs'],
-              },
-              rollupOptions: {
-                external: dependencyExternals,
-                output: {
-                  entryFileNames: 'entry.cjs',
+            {
+              entry: 'electron/preload/index.ts',
+              vite: {
+                resolve: {
+                  alias,
+                },
+                build: {
+                  sourcemap: sourcemap ? 'inline' : undefined,
+                  minify: isBuild,
+                  outDir: 'dist-electron/preload',
+                  emptyOutDir: false,
+                  lib: {
+                    formats: ['cjs'],
+                  },
+                  rollupOptions: {
+                    external: dependencyExternals,
+                    output: {
+                      entryFileNames: 'index.mjs',
+                    },
+                  },
                 },
               },
             },
-          },
-        },
-      ]) : []),
+            {
+              entry: 'electron/utilityprocess/app-worker/entry.ts',
+              vite: {
+                resolve: {
+                  alias,
+                },
+                build: {
+                  sourcemap,
+                  minify: isBuild,
+                  outDir: 'dist-electron/utilityprocess/app-worker',
+                  emptyOutDir: false,
+                  lib: {
+                    formats: ['cjs'],
+                  },
+                  rollupOptions: {
+                    external: dependencyExternals,
+                    output: {
+                      entryFileNames: 'entry.cjs',
+                    },
+                  },
+                },
+              },
+            },
+          ])
+        : []),
     ],
     publicDir: false,
     resolve: {
@@ -116,13 +119,22 @@ export default defineConfig(({ command, mode }) => {
         '@shared-types': resolvePath('./public/sharedTypes'),
       },
     },
-    server: process.env.VSCODE_DEBUG && (() => {
-      const url = new URL(pkg.debug.env.VITE_DEV_SERVER_URL)
-      return {
-        host: url.hostname,
-        port: +url.port,
-      }
-    })(),
+    server:
+      process.env.VSCODE_DEBUG &&
+      (() => {
+        const url = new URL(pkg.debug.env.VITE_DEV_SERVER_URL)
+        return {
+          host: url.hostname,
+          port: +url.port,
+        }
+      })(),
+    test: {
+      // 组件测试默认需要浏览器环境，这里直接用 jsdom，后面写 Vue 测试不用再单独指定。
+      environment: 'jsdom',
+      globals: true,
+      include: ['src/**/*.{test,spec}.ts'],
+      passWithNoTests: true,
+    },
     clearScreen: false,
   }
 })

@@ -7,8 +7,12 @@ const { requestText, isRunning, response, lastError } = storeToRefs(workerStore)
 </script>
 
 <template>
-  <article class="dom-app-home-mainpage-worker-panel rounded-3xl border border-sky-400/20 bg-sky-950/30 p-6 shadow-[0_24px_90px_rgba(12,74,110,0.28)]">
-    <div class="dom-app-home-mainpage-worker-panel-label text-xs font-semibold uppercase tracking-[0.24em] text-sky-300/80">
+  <article
+    class="dom-app-home-mainpage-worker-panel rounded-3xl border border-sky-400/20 bg-sky-950/30 p-6 shadow-[0_24px_90px_rgba(12,74,110,0.28)]"
+  >
+    <div
+      class="dom-app-home-mainpage-worker-panel-label text-xs font-semibold uppercase tracking-[0.24em] text-sky-300/80"
+    >
       Utility Process
     </div>
     <h2 class="dom-app-home-mainpage-worker-panel-title mt-3 text-2xl font-semibold text-white">
@@ -19,7 +23,9 @@ const { requestText, isRunning, response, lastError } = storeToRefs(workerStore)
     </p>
 
     <label class="dom-app-home-mainpage-worker-panel-input-wrap mt-6 flex flex-col gap-3">
-      <span class="dom-app-home-mainpage-worker-panel-input-label text-sm font-medium text-slate-200">
+      <span
+        class="dom-app-home-mainpage-worker-panel-input-label text-sm font-medium text-slate-200"
+      >
         发送给 utility process 的文本
       </span>
       <textarea
@@ -47,10 +53,14 @@ const { requestText, isRunning, response, lastError } = storeToRefs(workerStore)
       v-if="response"
       class="dom-app-home-mainpage-worker-panel-response mt-6 rounded-2xl border border-white/10 bg-white/5 p-4"
     >
-      <div class="dom-app-home-mainpage-worker-panel-response-source text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+      <div
+        class="dom-app-home-mainpage-worker-panel-response-source text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+      >
         {{ response.source }}
       </div>
-      <p class="dom-app-home-mainpage-worker-panel-response-content mt-3 text-sm leading-7 text-slate-100">
+      <p
+        class="dom-app-home-mainpage-worker-panel-response-content mt-3 text-sm leading-7 text-slate-100"
+      >
         {{ response.echoedContent }}
       </p>
       <p class="dom-app-home-mainpage-worker-panel-response-time mt-3 text-xs text-slate-400">

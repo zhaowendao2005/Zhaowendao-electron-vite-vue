@@ -22,9 +22,10 @@ export async function runWorkerEcho() {
 
   try {
     // 这里故意把“从哪里取数据”锁进 datasource，避免页面和 store 直接绑定到某个实现。
-    const response = WORKER_SOURCE === 'mock' || !window.app
-      ? createWorkerMockResponse(payload)
-      : await window.app.runWorkerEcho(payload)
+    const response =
+      WORKER_SOURCE === 'mock' || !window.app
+        ? createWorkerMockResponse(payload)
+        : await window.app.runWorkerEcho(payload)
 
     workerStore.finishRequest(response)
     await window.logger.write({

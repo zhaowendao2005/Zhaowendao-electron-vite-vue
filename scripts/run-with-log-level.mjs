@@ -14,20 +14,21 @@ const env = {
 
 const commandText = commandParts.join(' ')
 
-const child = process.platform === 'win32'
-  ? spawn(
-      'cmd.exe',
-      ['/d', '/s', '/c', `chcp 65001>nul && set APP_LOG_LEVEL=${logLevel}&& ${commandText}`],
-      {
+const child =
+  process.platform === 'win32'
+    ? spawn(
+        'cmd.exe',
+        ['/d', '/s', '/c', `chcp 65001>nul && set APP_LOG_LEVEL=${logLevel}&& ${commandText}`],
+        {
+          stdio: 'inherit',
+          env,
+        },
+      )
+    : spawn(commandParts[0], commandParts.slice(1), {
         stdio: 'inherit',
         env,
-      },
-    )
-  : spawn(commandParts[0], commandParts.slice(1), {
-      stdio: 'inherit',
-      env,
-      shell: false,
-    })
+        shell: false,
+      })
 
 child.on('exit', (code, signal) => {
   if (signal) {

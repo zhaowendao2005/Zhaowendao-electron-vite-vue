@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.vue",
+    "src/**/*.d.ts",
+    "electron/**/*.ts",
+    "electron/**/*.d.ts",
+    "public/sharedTypes/**/*.ts",
+    "vite.config.ts"
+  ]
+}

@@ -27,10 +27,8 @@ const indexHtml = path.join(RENDERER_DIST, 'index.html')
 function registerDevtoolsShortcuts(targetWindow: BrowserWindow) {
   targetWindow.webContents.on('before-input-event', (_event, input) => {
     const isF12 = input.type === 'keyDown' && input.key === 'F12'
-    const isCtrlShiftI = input.type === 'keyDown'
-      && input.control
-      && input.shift
-      && input.key.toLowerCase() === 'i'
+    const isCtrlShiftI =
+      input.type === 'keyDown' && input.control && input.shift && input.key.toLowerCase() === 'i'
 
     if (!isF12 && !isCtrlShiftI) {
       return
