@@ -78,7 +78,7 @@
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.2.2",
     "@vitejs/plugin-vue": "^5.0.4",
-    "electron": "^29.1.1",
+    "electron": "^41.0.4",
     "electron-builder": "^24.13.3",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
