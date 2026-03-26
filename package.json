@@ -93,7 +93,7 @@
     "vite": "^5.1.5",
     "vite-plugin-electron": "^0.28.4",
     "vite-plugin-electron-renderer": "^0.14.5",
-    "vitest": "^1.6.1",
+    "vitest": "^4.1.1",
     "vue": "^3.4.21",
     "vue-eslint-parser": "^10.4.0",
     "vue-tsc": "^2.0.6"
